@@ -1,0 +1,19 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+build/
+*.log
+
+# Local grading, transcripts, and sensitive files
+transcripts.tar.gz
+*.tar.gz
+wallet.json
+*.key
+.env
+.env.*
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

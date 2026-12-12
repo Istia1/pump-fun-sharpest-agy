@@ -576,14 +576,15 @@ class ContrarianEngine {
         m.trades += 1;
 
         const qAmt = BigInt(ev.quote_amount);
-        const totalFee =
-          BigInt(ev.fee_basis_points) +
-          BigInt(ev.creator_fee_basis_points) +
-          BigInt(ev.buyback_fee_basis_points) +
-          BigInt(ev.holder_rewards_bps);
-        if (totalFee > 0n) {
-          m.totalFeeBps = totalFee;
-        }
+        // On pump.fun bonding curves, only fee_basis_points (protocol) and
+        // creator_fee_basis_points are additive trader fees. buyback_fee_basis_points
+        // is a share of protocol fee and holder_rewards_bps relabels creator fee.
+        // When fee_basis_points == 0, the simulator applies hello.fees fallbacks.
+        const protoFee = BigInt(ev.fee_basis_points);
+        m.totalFeeBps =
+          protoFee > 0n
+            ? protoFee + BigInt(ev.creator_fee_basis_points)
+            : this.fallbackFeeBps;
 
         // Track creator behavior to detect rug-pulls
         if (m.creator !== null && ev.user === m.creator) {
